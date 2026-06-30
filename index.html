@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChronoFlow // Premium Stopwatch Dashboard</title>
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="A premium glassmorphic Stopwatch Web Application featuring highly accurate timing, lap history dashboard, advanced statistics, local storage sync, and custom themes.">
+  <meta name="keywords" content="stopwatch, timer, lap counter, chronometer, glassmorphism, responsive dashboard, dark mode">
+  <meta name="author" content="Antigravity">
+  
+  <!-- FontAwesome Icons for Dashboard UI -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  
+  <!-- Google Fonts: Outfit for dynamic UI, Share Tech Mono for the precise monospaced timer -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  
+  <!-- Local Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+  
+  <!-- Prevent theme flashing on load -->
+  <script>
+    (function() {
+      const savedTheme = localStorage.getItem('chronoTheme');
+      if (savedTheme === 'light') {
+        document.documentElement.classList.remove('dark');
+        document.documentElement.classList.add('light');
+      } else {
+        document.documentElement.classList.remove('light');
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+</head>
+<body>
+  <!-- Ambient glowing background shapes -->
+  <div class="glow-bg">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+  </div>
+
+  <div class="app-container">
+    <!-- Header Bar -->
+    <header class="app-header glass-card">
+      <div class="logo">
+        <i class="fa-solid fa-stopwatch logo-icon"></i>
+        <h1>Chrono<span class="gradient-text">Flow</span></h1>
+        <span class="badge">v1.0 Pro</span>
+      </div>
+      
+      <div class="header-controls">
+        <button id="themeToggleBtn" class="icon-btn" aria-label="Toggle dark/light theme">
+          <i class="fa-solid fa-moon moon-icon"></i>
+          <i class="fa-solid fa-sun sun-icon"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace Layout Grid -->
+    <main class="dashboard-grid">
+      
+      <!-- Column 1: Central Stopwatch Engine -->
+      <section class="engine-section glass-card" id="engineContainer">
+        <!-- SVG Progress Ring and Dial -->
+        <div class="stopwatch-dial-container">
+          <svg class="progress-ring" width="280" height="280">
+            <!-- Background track -->
+            <circle class="progress-ring__track" stroke="var(--bg-track)" stroke-width="6" fill="transparent" r="130" cx="140" cy="140"/>
+            <!-- Active indicator track -->
+            <circle id="progressRingBar" class="progress-ring__bar" stroke="url(#gradientStroke)" stroke-width="8" stroke-linecap="round" fill="transparent" r="130" cx="140" cy="140"/>
+            <defs>
+              <linearGradient id="gradientStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="var(--accent-start)" />
+                <stop offset="100%" stop-color="var(--accent-end)" />
+              </linearGradient>
+            </defs>
+          </svg>
+          
+          <div class="stopwatch-dial">
+            <!-- Digital timer digits -->
+            <div class="time-display" id="timeDisplay">
+              <span class="time-hours" id="hours">00</span><span class="time-colon">:</span><span class="time-minutes" id="minutes">00</span><span class="time-colon">:</span><span class="time-seconds" id="seconds">00</span><span class="time-dot">.</span><span class="time-ms" id="milliseconds">000</span>
+            </div>
+            <div class="dial-status" id="dialStatus">READY</div>
+          </div>
+        </div>
+
+        <!-- Timer Controls Panel -->
+        <div class="controls-panel">
+          <!-- Reset button (only active when paused) -->
+          <button id="resetBtn" class="control-btn btn-reset" title="Reset (R)" disabled>
+            <i class="fa-solid fa-arrow-rotate-left"></i>
+            <span>Reset</span>
+          </button>
+          
+          <!-- Primary action toggle: Start / Pause -->
+          <button id="startBtn" class="control-btn btn-start" title="Start (Space)">
+            <i class="fa-solid fa-play"></i>
+            <span>Start</span>
+          </button>
+          
+          <button id="pauseBtn" class="control-btn btn-pause hidden" title="Pause (Space)">
+            <i class="fa-solid fa-pause"></i>
+            <span>Pause</span>
+          </button>
+          
+          <!-- Lap action button -->
+          <button id="lapBtn" class="control-btn btn-lap" title="Record Lap (L)" disabled>
+            <i class="fa-solid fa-flag"></i>
+            <span>Lap</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Column 2: Dashboard Statistics Panel -->
+      <section class="stats-section">
+        <div class="section-title">
+          <i class="fa-solid fa-chart-simple"></i>
+          <h2>Performance Stats</h2>
+        </div>
+        
+        <div class="stats-grid">
+          <!-- Stat 1: Total Laps -->
+          <div class="stat-card glass-card">
+            <div class="stat-icon-wrapper blue-glow">
+              <i class="fa-solid fa-list-ol"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Total Laps</span>
+              <span class="stat-value" id="statTotalLaps">0</span>
+            </div>
+          </div>
+
+          <!-- Stat 2: Best Lap -->
+          <div class="stat-card glass-card" id="bestLapCard">
+            <div class="stat-icon-wrapper green-glow">
+              <i class="fa-solid fa-crown"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Best Lap</span>
+              <span class="stat-value text-green" id="statBestLap">--:--:--.--</span>
+            </div>
+          </div>
+
+          <!-- Stat 3: Worst Lap -->
+          <div class="stat-card glass-card" id="worstLapCard">
+            <div class="stat-icon-wrapper red-glow">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Worst Lap</span>
+              <span class="stat-value text-red" id="statWorstLap">--:--:--.--</span>
+            </div>
+          </div>
+
+          <!-- Stat 4: Average Lap -->
+          <div class="stat-card glass-card">
+            <div class="stat-icon-wrapper yellow-glow">
+              <i class="fa-solid fa-calculator"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Average Lap</span>
+              <span class="stat-value text-blue" id="statAvgLap">--:--:--.--</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Column 3: Lap Registry & History -->
+      <section class="laps-section glass-card">
+        <div class="laps-header">
+          <div class="section-title">
+            <i class="fa-solid fa-history"></i>
+            <h2>Lap History</h2>
+          </div>
+          
+          <button id="exportBtn" class="action-btn" title="Export lap records to text file" disabled>
+            <i class="fa-solid fa-download"></i>
+            <span>Export</span>
+          </button>
+        </div>
+        
+        <div class="laps-table-wrapper" id="lapsTableWrapper">
+          <div class="empty-state" id="emptyState">
+            <i class="fa-solid fa-stopwatch-20 empty-icon"></i>
+            <p>No lap logs recorded yet.</p>
+            <p class="empty-hint">Start the stopwatch and click "Lap" to log metrics.</p>
+          </div>
+          
+          <table class="laps-table hidden" id="lapsTable">
+            <thead>
+              <tr>
+                <th>Lap</th>
+                <th>Lap Split Time</th>
+                <th>Overall Duration</th>
+                <th>Variance</th>
+              </tr>
+            </thead>
+            <tbody id="lapsList">
+              <!-- Laps will be appended dynamically via JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer info and keyboard shortcuts -->
+    <footer class="app-footer glass-card">
+      <div class="keyboard-shortcuts">
+        <span class="shortcut-tag"><kbd>Space</kbd> Start/Pause</span>
+        <span class="shortcut-tag"><kbd>L</kbd> Lap</span>
+        <span class="shortcut-tag"><kbd>R</kbd> Reset</span>
+      </div>
+      <p class="copyright">&copy; 2026 ChronoFlow. Engineered for performance.</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
